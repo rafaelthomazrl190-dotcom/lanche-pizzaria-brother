@@ -311,7 +311,11 @@ section[id]{scroll-margin-top:84px}
 /* ==========================================================
    9 · GALERIA
    ========================================================== */
-.galeria{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:12px}
+.galeria{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;grid-auto-flow:dense;gap:12px}
+.galeria figure{position:relative}
+.galeria figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 12px;color:#fff;font-size:.88rem;font-weight:700;line-height:1.3;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.galeria-mais{margin-top:16px}
+.galeria-mais[hidden]{display:none}
 .galeria figure{margin:0;border-radius:20px;overflow:hidden;background:var(--creme-2)}
 .galeria figure img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 .galeria figure:hover img{transform:scale(1.06)}
@@ -701,7 +705,8 @@ dialog.sacola::backdrop{background:rgba(28,15,11,.6);backdrop-filter:blur(2px)}
       <h2 class="titulo h2">Saiu daqui <span class="destaque">de verdade</span></h2>
       <p class="sub">Fotos reais das pizzas que a gente entrega.</p>
     </div>
-    <div class="galeria surge">
+    <!-- As fotos vêm de galeria.json, que o dono muda pela área do dono (admin/). Estas ficam como reserva. -->
+    <div class="galeria surge" id="galeriaFotos">
       <figure class="g1"><img src="img/p09.jpg" alt="Pizza com tomate-cereja, manjericão e chocolate" width="512" height="640" loading="lazy"></figure>
       <figure class="g2"><img src="img/p10.jpg" alt="Pizza meio calabresa, meio carne seca" width="360" height="640" loading="lazy"></figure>
       <figure><img src="img/p03.jpg" alt="Pizza de quatro sabores" width="640" height="447" loading="lazy"></figure>
@@ -709,6 +714,7 @@ dialog.sacola::backdrop{background:rgba(28,15,11,.6);backdrop-filter:blur(2px)}
       <figure><img src="img/p07.jpg" alt="Pizza de hot dog com batata palha" width="640" height="640" loading="lazy"></figure>
       <figure><img src="img/p04.jpg" alt="Pizza meio atum, meio frango com catupiry" width="640" height="640" loading="lazy"></figure>
     </div>
+    <p class="centro galeria-mais" hidden><button type="button" class="btn btn-amarelo" id="galeriaMais">Ver mais fotos</button></p>
     <p class="centro" style="margin-top:28px"><a class="btn btn-vermelho" href="https://www.instagram.com/_lanchepizzariabrother/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-insta"/></svg>Ver mais no Instagram</a></p>
   </div>
 </section>
@@ -781,7 +787,7 @@ dialog.sacola::backdrop{background:rgba(28,15,11,.6);backdrop-filter:blur(2px)}
       </div>
     </div>
     <div class="marca-grande" aria-hidden="true">Brother</div>
-    <div class="copy"><span>© 2026 Lanche &amp; Pizzaria Brother</span><span>Preços sujeitos a alteração · imagens dos cartazes ilustrativas</span></div>
+    <div class="copy"><span>© 2026 Lanche &amp; Pizzaria Brother</span><span>Preços sujeitos a alteração · imagens dos cartazes ilustrativas · <a href="admin/" rel="nofollow" style="color:inherit">Área do dono</a></span></div>
   </div>
 </footer>
 
@@ -1244,6 +1250,23 @@ function statusLoja(){
   $$("[data-status-loja]").forEach(el => { el.textContent = txt; el.classList.toggle("aberto", aberto); });
 }
 statusLoja(); setInterval(statusLoja, 60000);
+
+/* ---------- galeria (lista em galeria.json, mudada pela área do dono) ---------- */
+(async () => {
+  const caixa = $("#galeriaFotos"), LIMITE = 8;
+  try {
+    const r = await fetch("galeria.json?v=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) return;
+    const fotos = ((await r.json()).fotos || []).filter(f => f && f.src);
+    if (!fotos.length) return;
+    caixa.innerHTML = fotos.map((f, i) => `<figure class="${i === 0 ? "g1" : i === 1 ? "g2" : ""}" ${i >= LIMITE ? "hidden" : ""}><img src="${esc(f.src)}" alt="${esc(f.alt || "Foto da Pizzaria Brother")}" loading="lazy">${f.legenda ? `<figcaption>${esc(f.legenda)}</figcaption>` : ""}</figure>`).join("");
+    const mais = $(".galeria-mais");
+    if (fotos.length > LIMITE){
+      mais.hidden = false;
+      $("#galeriaMais").addEventListener("click", () => { caixa.querySelectorAll("figure[hidden]").forEach(f => f.hidden = false); mais.hidden = true; }, {once: true});
+    }
+  } catch (e) { /* fica a galeria de reserva */ }
+})();
 
 /* ---------- bairros ---------- */
 const norm = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();

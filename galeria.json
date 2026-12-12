@@ -1,0 +1,10 @@
+{
+  "fotos": [
+    {"src": "img/p09.jpg", "alt": "Pizza com tomate-cereja, manjericão e chocolate"},
+    {"src": "img/p10.jpg", "alt": "Pizza meio calabresa, meio carne seca"},
+    {"src": "img/p03.jpg", "alt": "Pizza de quatro sabores"},
+    {"src": "img/p06.jpg", "alt": "Pizza de pepperoni com frango e catupiry"},
+    {"src": "img/p07.jpg", "alt": "Pizza de hot dog com batata palha"},
+    {"src": "img/p04.jpg", "alt": "Pizza meio atum, meio frango com catupiry"}
+  ]
+}
